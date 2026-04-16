@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Adobe Stock SEO Tool</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background-color: #f4f7f6; padding: 20px; color: #333; }
+        .container { max-width: 800px; margin: auto; background: white; padding: 30px; border-radius: 12px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        h2 { color: #eb1c24; border-bottom: 2px solid #eee; padding-bottom: 10px; }
+        .section { margin-bottom: 25px; padding: 15px; border: 1px solid #e0e0e0; border-radius: 8px; }
+        textarea, input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 14px; }
+        button { background-color: #007bff; color: white; border: none; padding: 12px 20px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        button:hover { background-color: #0056b3; }
+        .copy-btn { background-color: #28a745; margin-top: 5px; }
+        .prompt-box { background-color: #fff3cd; padding: 15px; border-left: 5px solid #ffc107; font-size: 13px; white-space: pre-wrap; }
+        .result-box { background-color: #e9ecef; padding: 15px; border-radius: 6px; margin-top: 15px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Adobe Stock Metadata Optimizer</h2>
+
+    <div class="section">
+        <h3>1. Gemini Prompt Generator</h3>
+        <p>Image-er description likhun (e.g. "Cat drinking milk vector"):</p>
+        <input type="text" id="imgDesc" placeholder="Describe your image here...">
+        <div class="prompt-box" id="fullPrompt">
+I am a stock contributor. Generate a SEO-friendly Title (max 20 words) and 50 highly relevant Keywords for this image: [IMAGE_DESCRIPTION].
+
+Requirements:
+1. Title should be descriptive and include main keywords.
+2. Keywords must be comma-separated and sorted by importance.
+3. No trademarked names.
+4. Output format:
+   Title: [Your Title]
+   Keywords: [Key1, Key2...]
+        </div>
+        <button class="copy-btn" onclick="copyPrompt()">Copy Prompt for Gemini</button>
+    </div>
+
+    <div class="section">
+        <h3>2. Format & Clean Metadata</h3>
+        <input type="text" id="rawTitle" placeholder="Paste Title from Gemini">
+        <textarea id="rawKeywords" rows="5" placeholder="Paste Keywords from Gemini (comma separated)"></textarea>
+        <button onclick="formatMetadata()">Process Metadata</button>
+    </div>
+
+    <div class="result-box" id="resultArea">
+        <h4>Final Output:</h4>
+        <p><strong>Clean Title:</strong> <span id="finalTitle"></span></p>
+        <p><strong>Clean Keywords (Count: <span id="keyCount">0</span>):</strong></p>
+        <textarea id="finalKeywords" rows="5" readonly></textarea>
+        <button class="copy-btn" onclick="copyResult()">Copy Keywords Only</button>
+    </div>
+</div>
+
+<script>
+    function copyPrompt() {
+        let desc = document.getElementById('imgDesc').value || "[IMAGE_DESCRIPTION]";
+        let basePrompt = document.getElementById('fullPrompt').innerText;
+        let finalPrompt = basePrompt.replace("[IMAGE_DESCRIPTION]", desc);
+        navigator.clipboard.writeText(finalPrompt);
+        alert("Prompt copied! Now paste it in Gemini.");
+    }
+
+    function formatMetadata() {
+        let title = document.getElementById('rawTitle').value.replace("Title: ", "").trim();
+        let keywords = document.getElementById('rawKeywords').value.replace("Keywords: ", "").trim();
+        
+        let keyList = keywords.split(',').map(k => k.trim()).filter(k => k !== "");
+        if(keyList.length > 50) keyList = keyList.slice(0, 50);
+
+        document.getElementById('finalTitle').innerText = title;
+        document.getElementById('finalKeywords').value = keyList.join(', ');
+        document.getElementById('keyCount').innerText = keyList.length;
+        document.getElementById('resultArea').style.display = 'block';
+    }
+
+    function copyResult() {
+        let copyText = document.getElementById("finalKeywords");
+        copyText.select();
+        navigator.clipboard.writeText(copyText.value);
+        alert("Keywords copied for Adobe Stock!");
+    }
+</script>
+
+</body>
+</html>
